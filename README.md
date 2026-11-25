@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Republic of Sabjiwala — website (UI only)
 
-## Getting Started
-
-First, run the development server:
+Next.js 16 (App Router) + TypeScript + Tailwind CSS v4, built from the "ROS Website" Figma file.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev        # http://localhost:3000
+pnpm build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Pages
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Route            | Figma frame    |
+| ---------------- | -------------- |
+| `/`              | For the People |
+| `/by-the-people` | By the People  |
+| `/of-the-people` | Of the People  |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The header tabs switch between them. The intro (`src/components/intro/`) plays on every full page
+load. It does not replay when you switch tabs. It runs for about 8.6 seconds and has a "Skip intro" button.
+Timings are CSS variables at the top of `intro.css`.
 
-## Learn More
+## Layout notes
 
-To learn more about Next.js, take a look at the following resources:
+- Figma frames are 1440px wide. From the `lg` breakpoint up, the overlapping compositions use
+  Figma pixel values through the `u-*` utilities in `globals.css` (`lg:u-l-214` = left 214 Figma px).
+  They scale down with the window and never grow past 1440.
+- Below `lg` the same markup stacks into a single-column phone layout. Figma only has
+  desktop frames, so the phone layout is our own interpretation.
+- `.hex` masks any element into the ROS hexagon (path taken from Figma).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Fonts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Montagu Slab**: same font as Figma.
+- **CAPUT_TRIAL** (brush capitals): stood in by Permanent Marker.
+- **Roquen DEMO** (heavy display capitals): stood in by Outfit 800.
 
-## Deploy on Vercel
+To use the licensed fonts, see `src/app/fonts.ts`. You add the files and change one import per font.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Assets
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Images and vector shapes were exported from Figma into `src/assets/` (WebP and SVG). The CSS mask
+shapes are in `public/shapes/`. Social and policy links point to `#` for now.

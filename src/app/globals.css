@@ -1,26 +1,155 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ */
+/* Design tokens (from the ROS Website Figma file)                     */
+/* ------------------------------------------------------------------ */
+@theme static {
+  --color-ros-green: #2ec06d;
+  --color-ros-purple: #993487;
+  --color-ros-orange: #fe5d27;
+  --color-ros-lavender: #d5b0fe;
+  --color-ros-mustard: #cfcb07;
+  --color-ros-lime: #e1ffb7;
+  --color-ros-forest: #0a5445;
+  --color-ros-pine: #0a4e40;
+  --color-ros-red: #f80509;
+  --color-ros-butter: #ffe692;
+  --color-ros-olive: #6e7934;
+  --color-ros-ochre: #cd9c3f;
+  --color-ros-clay: #d67e3a;
+  --color-ros-tangerine: #ff7338;
+
+  /* Montagu Slab is the real font. The other two are stand-ins for the
+     licensed Figma fonts — see src/app/fonts.ts to swap them. */
+  --font-serif: var(--font-montagu), ui-serif, Georgia, serif;
+  --font-brush: var(--font-brush-face), "Comic Sans MS", cursive;
+  --font-display: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+
+  /* Strong curves; replace Tailwind's weak defaults. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ------------------------------------------------------------------ */
+/* Design-scale units                                                  */
+/* The Figma frames are 1440px wide. From the `lg` breakpoint up, the  */
+/* overlapping compositions are laid out in Figma pixels and scale     */
+/* down with the page: 1 Figma px = var(--u), never more than 1px.     */
+/* `.site` is the size container that `cqw` resolves against.          */
+/* ------------------------------------------------------------------ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --u: min(1px, calc(100cqw / 1440));
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.site {
+  container-type: inline-size;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@utility u-l-* {
+  left: calc(--value(number) * var(--u));
+}
+@utility -u-l-* {
+  left: calc(--value(number) * var(--u) * -1);
+}
+@utility u-t-* {
+  top: calc(--value(number) * var(--u));
+}
+@utility -u-t-* {
+  top: calc(--value(number) * var(--u) * -1);
+}
+@utility u-w-* {
+  width: calc(--value(number) * var(--u));
+}
+@utility u-h-* {
+  height: calc(--value(number) * var(--u));
+}
+@utility u-text-* {
+  font-size: calc(--value(number) * var(--u));
+}
+@utility u-leading-* {
+  line-height: calc(--value(number) * var(--u));
+}
+@utility u-pt-* {
+  padding-top: calc(--value(number) * var(--u));
+}
+@utility u-pb-* {
+  padding-bottom: calc(--value(number) * var(--u));
+}
+@utility u-pl-* {
+  padding-left: calc(--value(number) * var(--u));
+}
+@utility u-pr-* {
+  padding-right: calc(--value(number) * var(--u));
+}
+@utility u-mt-* {
+  margin-top: calc(--value(number) * var(--u));
+}
+@utility u-gap-* {
+  gap: calc(--value(number) * var(--u));
+}
+
+/* Stretch a band to the viewport edge on screens wider than the 1440 frame. */
+@utility bleed-l {
+  left: min(0px, (1440px - 100cqw) / 2);
+}
+@utility bleed-r {
+  right: min(0px, (1440px - 100cqw) / 2);
+}
+
+/* ------------------------------------------------------------------ */
+/* Shapes                                                              */
+/* ------------------------------------------------------------------ */
+
+/* The ROS hexagon: narrow top edge, points at 64% height, wide base.
+   Path taken from the Figma "Subtract" shapes. */
+@utility hex {
+  mask: url("/shapes/hex.svg") center / 100% 100% no-repeat;
+}
+
+/* A pill whose ends are halves of the ROS hexagon. Height comes from
+   --pill-h so the slanted ends keep their angle at every width. */
+@utility hex-pill {
+  height: var(--pill-h, 64px);
+  clip-path: polygon(
+    calc(var(--pill-h, 64px) * 0.414) 0,
+    calc(100% - var(--pill-h, 64px) * 0.414) 0,
+    100% 64.5%,
+    calc(100% - var(--pill-h, 64px) * 0.234) 100%,
+    calc(var(--pill-h, 64px) * 0.234) 100%,
+    0 64.5%
+  );
+}
+
+/* Brush stroke used behind the active header tab. */
+@utility brush-mask {
+  mask: url("/shapes/tab-brush.svg") center / 100% 100% no-repeat;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: #000000;
+  font-family: var(--font-serif);
+  /* Figma renders Montagu Slab near its display optical size; the browser's
+     automatic sizing makes small text ~12% wider and changes line breaks. */
+  font-variation-settings: "opsz" 100;
+}
+
+@layer base {
+  /* The Figma brush font (CAPUT) only has capitals. */
+  .font-brush {
+    text-transform: uppercase;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
