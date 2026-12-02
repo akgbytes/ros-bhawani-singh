@@ -1,12 +1,18 @@
-# Republic of Sabjiwala — website (UI only)
+# Republic of Sabjiwala — website
 
 Next.js 16 (App Router) + TypeScript + Tailwind CSS v4, built from the "ROS Website" Figma file.
 
 ```bash
 pnpm install
+docker compose up -d --wait redis
 pnpm dev        # http://localhost:3000
 pnpm build
 ```
+
+The footer shows the cumulative visit count. A first-party cookie identifies the browser, and Redis
+counts another visit once 24 hours have passed since that browser's last counted visit. In development
+the app uses `redis://127.0.0.1:6379` by default. Set the server-side `REDIS_URL` for production or to
+use a different Redis instance. The Docker volume preserves the count between container restarts.
 
 ## Pages
 
@@ -16,8 +22,11 @@ pnpm build
 | `/by-the-people` | By the People  |
 | `/of-the-people` | Of the People  |
 
-The header tabs switch between them. The intro (`src/components/intro/`) plays on every full page
-load. It does not replay when you switch tabs. It runs for about 8.6 seconds and has a "Skip intro" button.
+The header tabs switch between them. The shared footer links to `/privacy-policy`, `/terms-of-use`,
+and `/cookie-policy`.
+
+The intro (`src/components/intro/`) plays on every full page load. It does not replay when you
+switch tabs. It runs for about 8.6 seconds and has a "Skip intro" button.
 Timings are CSS variables at the top of `intro.css`.
 
 ## Layout notes
@@ -40,4 +49,4 @@ To use the licensed fonts, see `src/app/fonts.ts`. You add the files and change 
 ## Assets
 
 Images and vector shapes were exported from Figma into `src/assets/` (WebP and SVG). The CSS mask
-shapes are in `public/shapes/`. Social and policy links point to `#` for now.
+shapes are in `public/shapes/`. The footer links to Instagram, LinkedIn, and YouTube.

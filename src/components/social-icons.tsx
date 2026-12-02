@@ -1,11 +1,13 @@
 import type { SVGProps } from "react";
 
+export const INSTAGRAM_PROFILE_URL = "https://www.instagram.com/thementor_0/";
+
 export const SOCIALS = [
-  { name: "Instagram", href: "#" },
-  { name: "LinkedIn", href: "#" },
-  { name: "Twitch", href: "#" },
-  { name: "Facebook", href: "#" },
-  { name: "YouTube", href: "#" },
+  { name: "Instagram", href: INSTAGRAM_PROFILE_URL },
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/oneros" },
+  { name: "Twitch", href: null },
+  { name: "Facebook", href: null },
+  { name: "YouTube", href: "https://www.youtube.com/@thementor_00" },
 ] as const;
 
 type SocialName = (typeof SOCIALS)[number]["name"];

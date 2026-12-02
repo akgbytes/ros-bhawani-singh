@@ -13,26 +13,25 @@ const TABS = [
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const activeIndex = Math.max(
-    0,
-    TABS.findIndex((tab) => tab.href === pathname),
-  );
+  const activeIndex = TABS.findIndex((tab) => tab.href === pathname);
   const active = TABS[activeIndex];
 
   return (
     <header className="sticky top-0 z-40 bg-white">
       <nav aria-label="Sections" className="relative mx-auto grid h-16 max-w-[1341px] grid-cols-3 md:h-[95px]">
         {/* Brush stroke behind the active tab. One element that slides between columns. */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 flex w-1/3 items-center justify-center transition-transform duration-[250ms] ease-in-out motion-reduce:transition-none"
-          style={{ transform: `translateX(${activeIndex * 100}%)` }}
-        >
+        {active && (
           <span
-            className="brush-mask block aspect-[393/71] w-[96%] max-w-[393px] transition-[background-color] duration-[250ms] ease-in-out"
-            style={{ backgroundColor: active.color }}
-          />
-        </span>
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 flex w-1/3 items-center justify-center transition-transform duration-[250ms] ease-in-out motion-reduce:transition-none"
+            style={{ transform: `translateX(${activeIndex * 100}%)` }}
+          >
+            <span
+              className="brush-mask block aspect-[393/71] w-[96%] max-w-[393px] transition-[background-color] duration-[250ms] ease-in-out"
+              style={{ backgroundColor: active.color }}
+            />
+          </span>
+        )}
 
         {TABS.map((tab, i) => {
           const isActive = i === activeIndex;

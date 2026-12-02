@@ -3,6 +3,7 @@ import Image, { type StaticImageData } from "next/image";
 
 import { Bracket } from "@/components/bracket";
 import { Hex } from "@/components/hex";
+import { INSTAGRAM_PROFILE_URL } from "@/components/social-icons";
 
 import heroChild from "@/assets/for/hero-child.webp";
 import missionCouncil from "@/assets/for/mission-council.webp";
@@ -274,10 +275,15 @@ function Closing() {
           until it&rsquo;s done. Collaboration is welcome, but it was never the
           condition.
         </p>
-        <p className="relative mt-6 ml-auto grid aspect-[340/98] w-[240px] place-items-center lg:absolute lg:m-0 lg:u-l-1049 lg:u-t-102 lg:u-w-340">
-          <Image src={brushHandle} alt="" aria-hidden className="absolute inset-0 h-full w-full" />
+        <a
+          href={INSTAGRAM_PROFILE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="relative mt-6 ml-auto grid aspect-[340/98] w-[240px] place-items-center underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 lg:absolute lg:m-0 lg:u-l-1049 lg:u-t-102 lg:u-w-340"
+        >
+          <Image src={brushHandle} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
           <span className="relative text-lg tracking-[0.01em] lg:u-text-24">@thementor_0</span>
-        </p>
+        </a>
       </div>
     </section>
   );
