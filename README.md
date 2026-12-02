@@ -26,8 +26,9 @@ The header tabs switch between them. The shared footer links to `/privacy-policy
 and `/cookie-policy`.
 
 The intro (`src/components/intro/`) plays on every full page load. It does not replay when you
-switch tabs. It runs for about 8.6 seconds and has a "Skip intro" button.
-Timings are CSS variables at the top of `intro.css`.
+switch tabs. The second scene plays the original 9.84-second weight-to-logo animation from Figma
+as a video. The closing scene starts when playback ends. The intro has a "Skip intro" button and
+uses a still image for the weight scene when reduced motion is enabled.
 
 ## Layout notes
 

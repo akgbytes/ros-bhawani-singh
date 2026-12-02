@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type AnimationEvent } from "react";
+import { useEffect, useRef, useState, type AnimationEvent, type CSSProperties } from "react";
 
 import founder from "@/assets/intro/founder.webp";
 import meeting from "@/assets/intro/meeting.webp";
@@ -12,6 +12,18 @@ import rosLetters from "@/assets/svg/intro-ros-letters.svg";
 import "./intro.css";
 
 type Phase = "playing" | "skipped" | "done";
+type Scene = "opening" | "weight" | "closing";
+
+const openingDuration = 2800;
+const weightDuration = 9840;
+const stillDuration = 1800;
+const playbackTimeout = 5000;
+
+const introTiming = {
+  "--opening-duration": `${openingDuration}ms`,
+  "--weight-duration": `${weightDuration}ms`,
+  "--still-duration": `${stillDuration}ms`,
+} as CSSProperties;
 
 /**
  * Full-screen intro shown on every full page load. It lives in the root
@@ -19,6 +31,8 @@ type Phase = "playing" | "skipped" | "done";
  */
 export function IntroSplash() {
   const [phase, setPhase] = useState<Phase>("playing");
+  const [scene, setScene] = useState<Scene>("opening");
+  const weightVideo = useRef<HTMLVideoElement>(null);
 
   // Keep the page behind still while the intro covers it.
   useEffect(() => {
@@ -31,6 +45,55 @@ export function IntroSplash() {
     };
   }, [phase]);
 
+  useEffect(() => {
+    if (phase !== "playing" || scene === "closing") return;
+
+    if (scene === "opening") {
+      const timer = window.setTimeout(() => setScene("weight"), openingDuration);
+      return () => window.clearTimeout(timer);
+    }
+
+    const showClosing = () => setScene("closing");
+    const video = weightVideo.current;
+    if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const timer = window.setTimeout(showClosing, stillDuration);
+      return () => window.clearTimeout(timer);
+    }
+
+    let active = true;
+    let timer: number;
+
+    function clearPlaybackTimer() {
+      window.clearTimeout(timer);
+    }
+
+    function waitForPlayback() {
+      clearPlaybackTimer();
+      timer = window.setTimeout(showClosing, playbackTimeout);
+    }
+
+    function showStill() {
+      if (!active) return;
+      clearPlaybackTimer();
+      timer = window.setTimeout(showClosing, stillDuration);
+    }
+
+    video.addEventListener("playing", clearPlaybackTimer);
+    video.addEventListener("waiting", waitForPlayback);
+    video.addEventListener("error", showStill);
+    waitForPlayback();
+    void video.play().catch(showStill);
+
+    return () => {
+      active = false;
+      clearPlaybackTimer();
+      video.removeEventListener("playing", clearPlaybackTimer);
+      video.removeEventListener("waiting", waitForPlayback);
+      video.removeEventListener("error", showStill);
+      video.pause();
+    };
+  }, [phase, scene]);
+
   // Children animate too; only the root's own exit animation ends the intro.
   function handleAnimationEnd(event: AnimationEvent<HTMLDivElement>) {
     if (event.target === event.currentTarget) setPhase("done");
@@ -42,6 +105,8 @@ export function IntroSplash() {
     <div
       className="intro"
       data-state={phase}
+      data-scene={scene}
+      style={introTiming}
       onAnimationEnd={handleAnimationEnd}
       role="region"
       aria-label="Introduction"
@@ -81,14 +146,22 @@ export function IntroSplash() {
         </div>
       </section>
 
-      {/* Slide 2 — the 1 kg weight */}
+      {/* Slide 2 — the 1 kg weight becomes the ROS logo. */}
       <section className="intro-slide intro-slide-2 grid place-items-center bg-black">
-        <Image
-          src={weight}
-          alt="A one-kilogram hexagonal market weight"
-          loading="eager"
-          sizes="(min-width: 768px) 40vw, 70vw"
-          className="intro-weight h-auto w-[min(70vw,56vh)] max-w-[560px]"
+        <video
+          ref={weightVideo}
+          src="/intro/weight.mp4"
+          poster={weight.src}
+          width={weight.width}
+          height={weight.height}
+          preload="auto"
+          muted
+          playsInline
+          aria-label="A one-kilogram market weight transforms into the ROS logo"
+          onEnded={() => {
+            if (phase === "playing") setScene("closing");
+          }}
+          className="h-auto w-[min(70vw,56vh)] max-w-[560px]"
         />
       </section>
 

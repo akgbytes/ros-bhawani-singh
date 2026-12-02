@@ -2,14 +2,8 @@
  * Intro splash (global CSS: the Turbopack Tailwind loader in next.config
  * handles every *.css file, so CSS Modules are not used here) — plays once per full page load.
  *
- * Pure CSS keyframes so it stays smooth while the rest of the page is
- * still loading and hydrating. JS only handles "Skip" and unmounting.
- *
- * Timeline
- *   0s     slide 1  (meeting photo, timer 00:45 → 00:30)
- *   2.8s   slide 2  (1 kg weight,   timer 00:30 → 00:00)
- *   4.6s   slide 3  (ROS + For / By / Of the People, timer 00:00)
- *   7.8s   intro-curtain lifts to reveal the site (0.8s)
+ * CSS animates each scene as React advances from the opener to the original
+ * weight animation, then to the closing scene after the video ends.
  */
 
 @property --count {
@@ -19,9 +13,8 @@
 }
 
 .intro {
-  --t2: 2800ms;
-  --t3: 4600ms;
-  --t-exit: 7800ms;
+  --closing-duration: 3200ms;
+  --exit-animation: intro-curtain;
   --exit-duration: 800ms;
   --enter: 450ms;
 
@@ -31,7 +24,16 @@
   overflow: hidden;
   background: #000;
   color: #fff;
-  animation: intro-curtain var(--exit-duration) var(--ease-in-out) var(--t-exit) forwards;
+  /* Reveal the site even if the intro does not hydrate. */
+  animation: var(--exit-animation) var(--exit-duration) var(--ease-in-out) 7800ms forwards;
+}
+
+.intro[data-scene="weight"] {
+  animation: none;
+}
+
+.intro[data-scene="closing"] {
+  animation-delay: var(--closing-duration);
 }
 
 .intro[data-state="skipped"] {
@@ -44,16 +46,21 @@
   overflow: hidden;
 }
 
-.intro-slide-2,
-.intro-slide-3 {
-  opacity: 0;
-  animation: intro-fade-in var(--enter) var(--ease-out) both;
-}
 .intro-slide-2 {
-  animation-delay: var(--t2);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--enter) var(--ease-out);
+}
+.intro:is([data-scene="weight"], [data-scene="closing"]) .intro-slide-2 {
+  opacity: 1;
+  visibility: visible;
 }
 .intro-slide-3 {
-  animation-delay: var(--t3);
+  display: none;
+}
+.intro[data-scene="closing"] .intro-slide-3 {
+  display: block;
+  animation: intro-fade-in var(--enter) var(--ease-out) both;
 }
 
 /* Slow intro-settle on the photos while they are on screen. */
@@ -61,7 +68,7 @@
   animation: intro-settle 3400ms var(--ease-out) both;
 }
 .intro-bg-3 {
-  animation: intro-settle 3600ms var(--ease-out) var(--t3) both;
+  animation: intro-settle 3600ms var(--ease-out) both;
 }
 
 /* ---------- slide 1 ---------- */
@@ -75,41 +82,37 @@
   animation: intro-rise 700ms var(--ease-out) 450ms both;
 }
 
-/* ---------- slide 2 ---------- */
-.intro-weight {
-  animation: intro-set-down 900ms var(--ease-out) calc(var(--t2) + 150ms) both;
-}
-
 /* ---------- slide 3 ---------- */
 .intro-ros {
-  animation: intro-grow 800ms var(--ease-out) calc(var(--t3) + 200ms) both;
+  animation: intro-grow 800ms var(--ease-out) 200ms both;
 }
 .intro-s3-body {
-  animation: intro-rise 700ms var(--ease-out) calc(var(--t3) + 450ms) both;
+  animation: intro-rise 700ms var(--ease-out) 450ms both;
 }
 .intro-line {
   animation: intro-rise 600ms var(--ease-out) both;
 }
 .intro-line:nth-child(1) {
-  animation-delay: calc(var(--t3) + 800ms);
+  animation-delay: 800ms;
 }
 .intro-line:nth-child(2) {
-  animation-delay: calc(var(--t3) + 880ms);
+  animation-delay: 880ms;
 }
 .intro-line:nth-child(3) {
-  animation-delay: calc(var(--t3) + 960ms);
+  animation-delay: 960ms;
 }
 
 /* ---------- countdown ---------- */
 .intro-timer {
-  animation:
-    intro-count-a var(--t2) linear both,
-    intro-count-b calc(var(--t3) - var(--t2)) linear var(--t2) forwards;
-}
-/* counter-reset sits on the element itself: --count does not inherit,
-   so the pseudo-element could not read it. */
-.intro-timer {
+  animation: intro-count-a var(--opening-duration) linear both;
   counter-reset: secs var(--count);
+}
+.intro[data-scene="weight"] .intro-timer {
+  animation: intro-count-b var(--weight-duration) linear both;
+}
+.intro[data-scene="closing"] .intro-timer {
+  --count: 0;
+  animation: none;
 }
 .intro-timer::after {
   content: "00:" counter(secs, decimal-leading-zero);
@@ -117,7 +120,6 @@
 
 /* ---------- skip ---------- */
 .intro-skip {
-  animation: intro-fade-in 400ms var(--ease-out) 600ms both;
   transition:
     background-color 150ms ease,
     color 150ms ease;
@@ -182,17 +184,6 @@
   }
 }
 
-@keyframes intro-set-down {
-  from {
-    opacity: 0;
-    transform: scale(1.12) rotate(-8deg);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
-}
-
 @keyframes intro-grow {
   from {
     opacity: 0;
@@ -222,11 +213,14 @@
   }
 }
 
-/* Reduced motion: same sequence, but only fades. No zooms, slides or lifts. */
+/* Reduced motion uses the video's poster and keeps the shorter scene timing. */
 @media (prefers-reduced-motion: reduce) {
   .intro {
-    animation-name: intro-fade-out;
-    animation-duration: 400ms;
+    --exit-animation: intro-fade-out;
+    --exit-duration: 400ms;
+  }
+  .intro[data-scene="weight"] .intro-timer {
+    animation-duration: var(--still-duration);
   }
   .intro-bg-1,
   .intro-bg-3 {
@@ -236,7 +230,6 @@
   .intro-s1-body,
   .intro-s3-body,
   .intro-line,
-  .intro-weight,
   .intro-ros {
     animation-name: intro-fade-in;
   }
